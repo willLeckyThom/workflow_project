@@ -1,0 +1,7 @@
+,conf_errors,conf_errors,pct_noisy_all,pct_noisy_all,pct_noisy_in_errors,pct_noisy_in_errors,pct_conf_errors_fixed,pct_conf_errors_fixed,errors_fixed_all,errors_fixed_all,errors_created_all,errors_created_all,accuracy_private_inputs,accuracy_private_inputs,accuracy_real_inputs,accuracy_real_inputs
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+epsilon,,,,,,,,,,,,,,,,
+0.5,90.6,0.55,68.52,0.72,68.64,3.02,0.0,0.0,10.2,8.26,9.8,5.93,84.62,0.06,84.62,0.03
+1.0,91.2,1.48,61.54,0.48,62.92,2.77,0.0,0.0,19.4,8.35,18.8,4.97,84.66,0.08,84.67,0.04
+2.0,92.4,2.61,46.76,0.4,50.17,3.32,0.0,0.0,35.6,9.1,28.4,7.3,84.69,0.07,84.81,0.03
+5.0,92.2,2.77,14.87,0.45,20.57,4.43,0.0,0.0,23.0,6.28,17.8,5.12,84.74,0.12,84.82,0.02

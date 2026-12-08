@@ -1,0 +1,12 @@
+feature,mean_abs_shap_all_test,mean_abs_shap_conf_errors,ratio_errors_vs_all
+relationship,1.36,1.1993,0.8818
+capital_gain,0.6789,0.8379,1.2342
+education,0.4785,0.5955,1.2447
+occupation,0.4096,0.4192,1.0235
+hours_per_week,0.3072,0.3515,1.1441
+capital_loss,0.1144,0.1531,1.3382
+native_country,0.0716,0.0954,1.3328
+race,0.0576,0.0558,0.9689
+workclass,0.0555,0.0479,0.8635
+age,0.0328,0.0325,0.9932
+sex,0.0234,0.0233,0.9944
