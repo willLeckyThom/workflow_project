@@ -184,14 +184,15 @@ class FairClassifier:
     used exactly like `build_classifier()`: fit(X, y) / predict(X).
     """
 
-    def __init__(self, eps=0.01):
+    def __init__(self, eps=0.01, solver="lbfgs"):
         self.eps = eps
+        self.solver = solver
 
     def fit(self, X, y):
         from fairlearn.reductions import DemographicParity, ExponentiatedGradient
         self.preprocessor_ = build_preprocessor().fit(X)
         self.mitigator_ = ExponentiatedGradient(
-            estimator=LogisticRegression(max_iter=1000),
+            estimator=LogisticRegression(max_iter=1000, solver=self.solver),
             constraints=DemographicParity(),
             eps=self.eps,
         )

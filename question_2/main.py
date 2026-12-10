@@ -1,12 +1,16 @@
 import platform
+import sys
+from pathlib import Path
+
+# common.py lives in the parent folder, next to question_1.py ... question_6.py
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd
-from sklearn.metrics import accuracy_score
 
 import config
 import report
 import simulate
-from classifier import build_classifier, load_splits
+from common import build_classifier, load_data, performance, split_data
 from measure import measure_stage
 from sci import consumer_units, crossover, sci_score
 
@@ -15,7 +19,10 @@ pd.set_option("display.width", 140)
 # ============================================================================
 # B. the baseline classifier of Q1
 # ============================================================================
-X_train, X_val, X_test, y_train, y_val, y_test = load_splits()
+X, y = load_data()
+splits = split_data(X, y)
+(X_train, y_train), (X_val, y_val), (X_test, y_test) = (
+    splits["train"], splits["val"], splits["test"])
 hw = config.HARDWARE[config.MY_MACHINE]
 
 # ============================================================================
@@ -32,7 +39,7 @@ print("Measuring the validation evaluation (also part of the Provider boundary).
 evaluation = measure_stage(lambda: model.predict(X_val))
 
 grid_i = train["grid_i"]
-r_consumer = consumer_units(len(X_test))        # 6,513 predictions -> R = 6.513
+r_consumer = consumer_units(len(X_test))        # N predictions -> R = N / 1000
 
 # ============================================================================
 # D. SCI scores
@@ -62,7 +69,7 @@ print("\n================ CONTEXT ================")
 print(f"Machine        : {platform.system()} {platform.machine()} - M computed for {hw['label']}")
 print(f"Assumptions M  : TE = {hw['te_kg']} kg, EL = {hw['el_years']} years, RR/ToR = {hw['rr']}/{hw['tor']}")
 print(f"Grid I         : {grid_i:.2f} gCO2eq/kWh ({config.COUNTRY}, annual average)")
-print(f"Test accuracy  : {100 * accuracy_score(y_test, model.predict(X_test)):.2f} %")
+print(f"Test accuracy  : {100 * performance(model, X_test, y_test)['accuracy']:.2f} %")
 print(f"Average power  : {train['power_w']:.1f} W (training), {infer['power_w']:.1f} W (inference)")
 
 print("\n================ SCI SCORES ================")

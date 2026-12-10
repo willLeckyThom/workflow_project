@@ -1,50 +1,32 @@
-import math
 import time
 
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from common import (
-    build_classifier, 
-    load_data, 
-    performance, 
-    split_data, 
-    joint_counts, 
-    age_label, 
-    to_dense, 
-    randomized_response,
-    sensitive_bits,
+    SEED,
+    FairClassifier,
+    build_classifier,
     estimate_counts,
-    FairClassifier
-)
-
-
-from fairlearn.reductions import DemographicParity, ExponentiatedGradient
-from fairlearn.metrics import (
-    MetricFrame,
-    demographic_parity_difference,
-    equalized_odds_difference,
-    selection_rate,
+    fairness_report,
+    joint_counts,
+    load_data,
+    performance,
+    prediction_metrics,
+    privatize,
+    sensitive_bits,
+    split_data,
 )
 
 EPSILONS = [0.1, 0.5, 1.0, 2.0, 5.0]
 N_REPS = 10
-SEED = 42
 N_JOBS = -1          # -1 = use all CPU cores for the (epsilon, rep) runs
 
-def intersectional_groups(data):
-    """One label per Age x Sex combination, e.g. 'age>=30_Male'."""
-    return (age_label(data) + "_" + data["sex"]).to_numpy()
-
 X, y = load_data()
-
 splits = split_data(X, y)
 (X_train, y_train), (X_val, y_val), (X_test, y_test) = (
     splits["train"], splits["val"], splits["test"])
-
 
 baseline = build_classifier().fit(X_train, y_train)
 baseline_perf = performance(baseline, X_test, y_test)
@@ -53,9 +35,7 @@ print("========== BASELINE CLASSIFIER (original data) ==========")
 for name, value in baseline_perf.items():
     print("Test {:9s}: {:.4f}".format(name, value))
 
-
-age_bits, sex_bits = sensitive_bits(X)
-original_counts = joint_counts(age_bits, sex_bits)
+original_counts = joint_counts(*sensitive_bits(X))
 
 print("\n========== CROSS-TABULATION (original data) ==========")
 print(pd.DataFrame(original_counts.reshape(2, 2),
@@ -63,72 +43,13 @@ print(pd.DataFrame(original_counts.reshape(2, 2),
                    columns=["Male", "Female"]))
 
 
-G = {
-    name: intersectional_groups(data)
-    for name, data in [("train", X_train), ("val", X_val), ("test", X_test)]
-}
-
-original_preprocessor = baseline.named_steps["preprocessor"]
-
-Xtr_t = to_dense(original_preprocessor.transform(X_train))
-Xva_t = to_dense(original_preprocessor.transform(X_val))
-Xte_t = to_dense(original_preprocessor.transform(X_test))
-
-def build_fair_classifier(eps=0.01):
-    """ExponentiatedGradient + Demographic Parity (same as Question 3).
-    The liblinear solver is ~4x faster than the default lbfgs here, with
-    equivalent accuracy / fairness."""
-    return ExponentiatedGradient(
-        estimator=LogisticRegression(max_iter=1000, solver="liblinear"),
-        constraints=DemographicParity(),   # which fairness rule to enforce
-        eps=eps,                          # allowed fairness violation
-    )
-
-fair_classifier = FairClassifier(eps=0.01)
-fair_classifier.fit(X_train, y_train)
+def evaluate(X_real, y_true, y_pred):
+    """Performance + fairness metrics, audited with the TRUE Age/Sex values in X_real."""
+    return {**prediction_metrics(y_true, y_pred), **fairness_report(y_true, y_pred, X_real)}
 
 
-def evaluate(data, y_true, y_pred, full=True):
-    """Performance + fairness metrics, audited with the TRUE Age/Sex groups.
-    full=False only computes what the validation set needs
-    (accuracy + DPD Age x Sex), which saves time inside the loop."""
-    y_true = np.asarray(y_true)
-    y_pred = np.asarray(y_pred)
-    groups = intersectional_groups(data)
-
-    results = {
-        "accuracy": accuracy_score(y_true, y_pred),
-        "dpd_age_sex": demographic_parity_difference(
-            y_true, y_pred, sensitive_features=groups),
-    }
-    if not full:
-        return results
-
-    results.update({
-        "precision": precision_score(y_true, y_pred, zero_division=0),
-        "recall": recall_score(y_true, y_pred, zero_division=0),
-        "f1": f1_score(y_true, y_pred, zero_division=0),
-        "dpd_sex": demographic_parity_difference(
-            y_true, y_pred, sensitive_features=data["sex"].to_numpy()),
-        "dpd_age": demographic_parity_difference(
-            y_true, y_pred, sensitive_features=age_label(data).to_numpy()),
-        "eod_age_sex": equalized_odds_difference(
-            y_true, y_pred, sensitive_features=groups),
-        "selection_rates": MetricFrame(
-            metrics=selection_rate,
-            y_true=y_true,
-            y_pred=y_pred,
-            sensitive_features=groups,
-        ).by_group,
-    })
-    return results
-
-
-fair_test_metrics = evaluate(
-    X_test,
-    y_test,
-    fair_classifier.predict(X_test, SEED),
-)
+fair_classifier = FairClassifier(eps=0.01).fit(X_train, y_train)
+fair_test_metrics = evaluate(X_test, y_test, fair_classifier.predict(X_test, SEED))
 
 print("\n========== FAIR CLASSIFIER (original data, test set) ==========")
 for metric, value in fair_test_metrics.items():
@@ -140,19 +61,16 @@ print(fair_test_metrics["selection_rates"].round(4).to_string())
 
 def run_one(epsilon, rep, seed):
     """One complete private + fair experiment for a given epsilon.
-    Independent from the other runs, so they can execute in parallel."""
+    Independent from the other runs, so they can execute in parallel.
+
+    The liblinear solver is ~4x faster than the default lbfgs here, with
+    equivalent accuracy / fairness."""
     start = time.perf_counter()
     rng = np.random.default_rng(seed)
-    eps_attr = epsilon / 2   
 
-    age_priv, p_age = randomized_response(age_bits, eps_attr, rng)
-    sex_priv, p_sex = randomized_response(sex_bits, eps_attr, rng)
+    X_private, p_age, p_sex = privatize(X, epsilon, rng)
 
-    X_private = X.copy()
-    X_private["age"] = age_priv
-    X_private["sex"] = np.where(sex_priv == 1, "Female", "Male")
-
-    private_counts = joint_counts(age_priv, sex_priv)
+    private_counts = joint_counts(*sensitive_bits(X_private))
     estimated = estimate_counts(private_counts, p_age, p_sex)
 
     abs_err_private = np.abs(private_counts - original_counts)
@@ -163,27 +81,19 @@ def run_one(epsilon, rep, seed):
     X_priv_val = X_private.loc[X_val.index]
     X_priv_test = X_private.loc[X_test.index]
 
-    private_preprocessor = build_classifier().named_steps["preprocessor"]
-    X_priv_train_t = to_dense(private_preprocessor.fit_transform(X_priv_train))
-    X_priv_val_t = to_dense(private_preprocessor.transform(X_priv_val))
-    X_priv_test_t = to_dense(private_preprocessor.transform(X_priv_test))
+    # The private+fair classifier only ever sees the noisy Age/Sex values...
+    private_fair_classifier = FairClassifier(eps=epsilon, solver="liblinear").fit(X_priv_train, y_train)
 
-    private_fair_classifier = build_fair_classifier(epsilon)
-    private_fair_classifier.fit(
-        X_priv_train_t,
-        y_train.to_numpy(),
-        sensitive_features=intersectional_groups(X_priv_train),
-    )
+    y_pred_private_val = private_fair_classifier.predict(X_priv_val, seed)
+    y_pred_private_test = private_fair_classifier.predict(X_priv_test, seed)
 
-    y_pred_private_val = private_fair_classifier.predict(X_priv_val_t, random_state=seed)
-    y_pred_private_test = private_fair_classifier.predict(X_priv_test_t, random_state=seed)
-
-    validation_metrics = evaluate(X_val, y_val, y_pred_private_val, full=False)
+    # ...but it is audited with the TRUE Age/Sex values (X_val / X_test).
+    validation_metrics = evaluate(X_val, y_val, y_pred_private_val)
     test_metrics = evaluate(X_test, y_test, y_pred_private_test)
 
-    X_test_clean_t = to_dense(private_preprocessor.transform(X_test))
-    clean_test_accuracy = accuracy_score(
-        y_test, private_fair_classifier.predict(X_test_clean_t, random_state=seed))
+    # Same model, but fed the real (un-noised) test features
+    clean_test_accuracy = prediction_metrics(
+        y_test, private_fair_classifier.predict(X_test, seed))["accuracy"]
 
     return {
         "epsilon": epsilon,
@@ -193,15 +103,15 @@ def run_one(epsilon, rep, seed):
         "MAE estimated counts": abs_err_est.mean(),
         "Mean rel. error est. (%)": rel_err_est.mean(),
         "Validation accuracy": validation_metrics["accuracy"],
-        "Validation demographic parity difference (Age x Sex)": validation_metrics["dpd_age_sex"],
+        "Validation demographic parity difference (Age x Sex)": validation_metrics["dpd_age_x_sex"],
         "Test accuracy": test_metrics["accuracy"],
         "Test precision": test_metrics["precision"],
         "Test recall": test_metrics["recall"],
         "Test F1": test_metrics["f1"],
-        "Test demographic parity difference (Age x Sex)": test_metrics["dpd_age_sex"],
+        "Test demographic parity difference (Age x Sex)": test_metrics["dpd_age_x_sex"],
         "Test demographic parity difference (Sex)": test_metrics["dpd_sex"],
         "Test demographic parity difference (Age)": test_metrics["dpd_age"],
-        "Test equalized odds difference (Age x Sex)": test_metrics["eod_age_sex"],
+        "Test equalized odds difference (Age x Sex)": test_metrics["eod_age_x_sex"],
         "Accuracy (original test features)": clean_test_accuracy,
     }
 

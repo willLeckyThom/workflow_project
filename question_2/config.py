@@ -1,6 +1,7 @@
 # Q2 : every number and assumption
 
 import os
+from common import URL  # same dataset location as the other questions
 
 # ============================================================================
 # PART 1 - MEASUREMENT SETTINGS
@@ -11,8 +12,7 @@ COUNTRY = "BEL"
 MEASURE_POWER_SECS = 0.05
 PREDICTIONS_PER_UNIT = 1000
 
-ADULT_URL = "https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.data"
-ADULT_PATH = os.environ.get("ADULT_PATH", ADULT_URL)
+ADULT_PATH = os.environ.get("ADULT_PATH", URL)
 
 OUTPUT_DIR = "q2_outputs"
 

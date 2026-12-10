@@ -61,10 +61,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
-        grid/carbon-intensity: 149.82
+        energy: 1.436960155060761e-06
+        grid/carbon-intensity: 149.82000000000002
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -74,23 +74,23 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 3.1171570535442426e-08
-        grid/carbon-intensity: 149.82
+        energy: 4.723916107903422e-08
+        grid/carbon-intensity: 149.82000000000002
         device/emissions-embodied: 181000.0
-        time-reserved: 0.010321097879786975
+        time-reserved: 0.006704781649996221
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
-        functional-units: 6.513
+        functional-units: 6.033
         scenario: consumer, 1000 predictions
     provider-poland-dirtiest-hour:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 631.6
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -100,10 +100,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 329.0
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -113,10 +113,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 347.2
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -126,10 +126,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 132.8
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -139,10 +139,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 139.5
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -152,10 +152,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 85.7
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -165,10 +165,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 161.0
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -178,10 +178,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 60.0
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -191,10 +191,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 33.6
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -204,10 +204,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 24.4
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -217,10 +217,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 26.7
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -230,10 +230,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 19.7
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -243,10 +243,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 490.9166666666667
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -256,10 +256,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 242.38750000000002
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -269,10 +269,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 118.09166666666665
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -282,10 +282,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 103.27083333333333
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -295,10 +295,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 27.65833333333333
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -308,10 +308,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.162867398146657e-06
+        energy: 1.436960155060761e-06
         grid/carbon-intensity: 22.816666666666666
         device/emissions-embodied: 181000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 189345600.0
         resources-reserved: 1.0
         resources-total: 1.0
@@ -321,10 +321,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.3954408777759884e-06
+        energy: 1.7243521860729132e-06
         grid/carbon-intensity: 118.09166666666665
         device/emissions-embodied: 1300000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 126230400.0
         resources-reserved: 4.0
         resources-total: 32.0
@@ -334,10 +334,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.3954408777759884e-06
+        energy: 1.7243521860729132e-06
         grid/carbon-intensity: 27.65833333333333
         device/emissions-embodied: 1300000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 126230400.0
         resources-reserved: 4.0
         resources-total: 32.0
@@ -347,10 +347,10 @@ tree:
       inputs:
       - timestamp: '2025-05-15T00:00:00Z'
         duration: 1
-        energy: 1.3954408777759884e-06
+        energy: 1.7243521860729132e-06
         grid/carbon-intensity: 22.816666666666666
         device/emissions-embodied: 1300000.0
-        time-reserved: 0.21607275395974285
+        time-reserved: 0.08475042844999735
         device/expected-lifespan: 126230400.0
         resources-reserved: 4.0
         resources-total: 32.0
