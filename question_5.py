@@ -54,9 +54,10 @@ fair_test_metrics = evaluate(X_test, y_test, fair_classifier.predict(X_test, SEE
 print("\n========== FAIR CLASSIFIER (original data, test set) ==========")
 for metric, value in fair_test_metrics.items():
     if metric != "selection_rates":
-        print("{}: {:.4f}".format(metric, value))
-print("Selection rates by Age x Sex:")
-print(fair_test_metrics["selection_rates"].round(4).to_string())
+        print("{:13s}: {:.4f}".format(metric, value))
+print("\nSelection rates by Age x Sex:")
+for group, rate in fair_test_metrics["selection_rates"].items():
+    print("{:15s}: {:.4f}".format(group, rate))
 
 
 def run_one(epsilon, rep, seed):
@@ -82,7 +83,7 @@ def run_one(epsilon, rep, seed):
     X_priv_test = X_private.loc[X_test.index]
 
     # The private+fair classifier only ever sees the noisy Age/Sex values...
-    private_fair_classifier = FairClassifier(eps=epsilon, solver="liblinear").fit(X_priv_train, y_train)
+    private_fair_classifier = FairClassifier(eps=0.01, solver="liblinear").fit(X_priv_train, y_train)
 
     y_pred_private_val = private_fair_classifier.predict(X_priv_val, seed)
     y_pred_private_test = private_fair_classifier.predict(X_priv_test, seed)
@@ -134,12 +135,51 @@ for i, record in enumerate(
     start=1,
 ):
     records.append(record)
-    print("[{:2d}/{}] epsilon={:<4} rep={} done in {:5.1f}s  (total {:6.1f}s)".format(
-        i, len(tasks), record["epsilon"], record["rep"],
-        record["seconds"], time.perf_counter() - t0))
+    # "\r" rewrites the same line instead of printing one line per run
+    print("\r[{:2d}/{}] experiments done ({:.1f}s)".format(
+        i, len(tasks), time.perf_counter() - t0), end="", flush=True)
+print()
 
 results = pd.DataFrame(records).sort_values(["epsilon", "rep"])
-summary = (results.drop(columns=["rep", "seconds"])
-           .groupby("epsilon").mean(numeric_only=True))
-print("\n========== PRIVATE + FAIR RESULTS (mean over {} repetitions) ==========".format(N_REPS))
-print(summary.round(4).to_string())
+by_epsilon = results.drop(columns=["rep", "seconds"]).groupby("epsilon")
+means, stds = by_epsilon.mean(), by_epsilon.std()
+
+
+def print_table(title, columns, decimals):
+    """Print one narrow 'mean ± std' table; columns maps result name -> header."""
+    table = pd.DataFrame({
+        header: ["{:.{d}f} ± {:.{d}f}".format(m, s, d=decimals)
+                 for m, s in zip(means[name], stds[name])]
+        for name, header in columns.items()
+    }, index=means.index)
+    print("\n--- {} ---".format(title))
+    print(table.to_string())
+
+
+print("\n========== PRIVATE + FAIR RESULTS (mean ± std over {} repetitions) ==========".format(N_REPS))
+
+print_table("1. Count estimation error", {
+    "MAE noisy counts": "MAE noisy",
+    "MAE estimated counts": "MAE estimated",
+    "Mean rel. error est. (%)": "Rel. err (%)",
+}, decimals=1)
+
+print_table("2. Performance (test set)", {
+    "Test accuracy": "Accuracy",
+    "Test precision": "Precision",
+    "Test recall": "Recall",
+    "Test F1": "F1",
+}, decimals=3)
+
+print_table("3. Fairness (test set, true groups, 0 = fair)", {
+    "Test demographic parity difference (Age x Sex)": "DPD Age x Sex",
+    "Test demographic parity difference (Sex)": "DPD Sex",
+    "Test demographic parity difference (Age)": "DPD Age",
+    "Test equalized odds difference (Age x Sex)": "EOD Age x Sex",
+}, decimals=3)
+
+print_table("4. Validation set and original (non-noisy) test features", {
+    "Validation accuracy": "Val. accuracy",
+    "Validation demographic parity difference (Age x Sex)": "Val. DPD Age x Sex",
+    "Accuracy (original test features)": "Acc. original test",
+}, decimals=3)
