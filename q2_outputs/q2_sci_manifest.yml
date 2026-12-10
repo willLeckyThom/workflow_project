@@ -1,0 +1,358 @@
+name: INFO-H420 Q2 - SCI for AI of the Adult baseline classifier
+description: SCI for training and inference, plus carbon-aware time and location scenarios
+initialize:
+  plugins:
+    operational-carbon:
+      method: Multiply
+      path: builtin
+      config:
+        input-parameters:
+        - energy
+        - grid/carbon-intensity
+        output-parameter: carbon-operational
+    embodied-numerator:
+      method: Multiply
+      path: builtin
+      config:
+        input-parameters:
+        - device/emissions-embodied
+        - time-reserved
+        - resources-reserved
+        output-parameter: embodied-numerator
+    embodied-denominator:
+      method: Multiply
+      path: builtin
+      config:
+        input-parameters:
+        - device/expected-lifespan
+        - resources-total
+        output-parameter: embodied-denominator
+    embodied-carbon:
+      method: Divide
+      path: builtin
+      config:
+        numerator: embodied-numerator
+        denominator: embodied-denominator
+        output: carbon-embodied
+    total-carbon:
+      method: Sum
+      path: builtin
+      config:
+        input-parameters:
+        - carbon-operational
+        - carbon-embodied
+        output-parameter: carbon
+    sci:
+      method: Sci
+      path: builtin
+      config:
+        functional-unit: functional-units
+tree:
+  pipeline:
+    compute:
+    - operational-carbon
+    - embodied-numerator
+    - embodied-denominator
+    - embodied-carbon
+    - total-carbon
+    - sci
+  children:
+    provider-training-annual:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 149.82
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: provider, 1 training run
+    consumer-inference-annual:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 3.1171570535442426e-08
+        grid/carbon-intensity: 149.82
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.010321097879786975
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 6.513
+        scenario: consumer, 1000 predictions
+    provider-poland-dirtiest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 631.6
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Poland dirtiest hour
+    provider-poland-cleanest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 329.0
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Poland cleanest hour
+    provider-germany-dirtiest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 347.2
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Germany dirtiest hour
+    provider-germany-cleanest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 132.8
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Germany cleanest hour
+    provider-belgium-dirtiest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 139.5
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Belgium dirtiest hour
+    provider-belgium-cleanest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 85.7
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Belgium cleanest hour
+    provider-united kingdom-dirtiest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 161.0
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: United Kingdom dirtiest hour
+    provider-united kingdom-cleanest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 60.0
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: United Kingdom cleanest hour
+    provider-sweden-dirtiest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 33.6
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Sweden dirtiest hour
+    provider-sweden-cleanest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 24.4
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: Sweden cleanest hour
+    provider-france-dirtiest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 26.7
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: France dirtiest hour
+    provider-france-cleanest-hour:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 19.7
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: France cleanest hour
+    provider-laptop-poland:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 490.9166666666667
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: laptop, Poland grid
+    provider-laptop-germany:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 242.38750000000002
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: laptop, Germany grid
+    provider-laptop-belgium:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 118.09166666666665
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: laptop, Belgium grid
+    provider-laptop-united-kingdom:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 103.27083333333333
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: laptop, United Kingdom grid
+    provider-laptop-sweden:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 27.65833333333333
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: laptop, Sweden grid
+    provider-laptop-france:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.162867398146657e-06
+        grid/carbon-intensity: 22.816666666666666
+        device/emissions-embodied: 181000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 189345600.0
+        resources-reserved: 1.0
+        resources-total: 1.0
+        functional-units: 1.0
+        scenario: laptop, France grid
+    provider-cloud-belgium:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.3954408777759884e-06
+        grid/carbon-intensity: 118.09166666666665
+        device/emissions-embodied: 1300000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 126230400.0
+        resources-reserved: 4.0
+        resources-total: 32.0
+        functional-units: 1.0
+        scenario: cloud VM, Belgium
+    provider-cloud-sweden:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.3954408777759884e-06
+        grid/carbon-intensity: 27.65833333333333
+        device/emissions-embodied: 1300000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 126230400.0
+        resources-reserved: 4.0
+        resources-total: 32.0
+        functional-units: 1.0
+        scenario: cloud VM, Sweden
+    provider-cloud-france:
+      inputs:
+      - timestamp: '2025-05-15T00:00:00Z'
+        duration: 1
+        energy: 1.3954408777759884e-06
+        grid/carbon-intensity: 22.816666666666666
+        device/emissions-embodied: 1300000.0
+        time-reserved: 0.21607275395974285
+        device/expected-lifespan: 126230400.0
+        resources-reserved: 4.0
+        resources-total: 32.0
+        functional-units: 1.0
+        scenario: cloud VM, France

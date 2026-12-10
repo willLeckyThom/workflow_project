@@ -5,12 +5,22 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from common import (
+    build_classifier, 
+    load_data, 
+    performance, 
+    split_data, 
+    joint_counts, 
+    age_label, 
+    to_dense, 
+    randomized_response,
+    sensitive_bits,
+    estimate_counts,
+    FairClassifier
+)
+
 
 from fairlearn.reductions import DemographicParity, ExponentiatedGradient
 from fairlearn.metrics import (
@@ -25,64 +35,15 @@ N_REPS = 10
 SEED = 42
 N_JOBS = -1          # -1 = use all CPU cores for the (epsilon, rep) runs
 
-
-url = "https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.data"
-
-columns = [
-    "age", "workclass", "fnlwgt", "education", "education_num",
-    "marital_status", "occupation", "relationship", "race", "sex",
-    "capital_gain", "capital_loss", "hours_per_week", "native_country",
-    "income",
-]
-
-df = pd.read_csv(url, names=columns, skipinitialspace=True)
-df["age"] = (df["age"] >= 30).astype(int)          # 1 if age >= 30
-
-y = (df["income"].str.strip() == ">50K").astype(int)
-X = df.drop("income", axis=1)
-
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42, stratify=y
-)
-X_val, X_test, y_val, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
-
-numeric_features = ["age", "fnlwgt", "education_num",
-                    "capital_gain", "capital_loss", "hours_per_week"]
-categorical_features = ["workclass", "education", "marital_status",
-                        "occupation", "relationship", "race", "sex",
-                        "native_country"]
-
-
-def build_classifier():
-    """Same pipeline as Question 1."""
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ("num", StandardScaler(), numeric_features),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features),
-        ]
-    )
-    return Pipeline(steps=[
-        ("preprocessor", preprocessor),
-        ("model", LogisticRegression(max_iter=1000)),
-    ])
-
-def age_label(data):
-    return data["age"].map({1: "age>=30", 0: "age<30"})
-
 def intersectional_groups(data):
     """One label per Age x Sex combination, e.g. 'age>=30_Male'."""
     return (age_label(data) + "_" + data["sex"]).to_numpy()
 
-def performance(model, X_eval, y_eval):
-    pred = model.predict(X_eval)
-    return {
-        "accuracy": accuracy_score(y_eval, pred),
-        "precision": precision_score(y_eval, pred, zero_division=0),
-        "recall": recall_score(y_eval, pred, zero_division=0),
-        "f1": f1_score(y_eval, pred, zero_division=0),
-    }
+X, y = load_data()
+
+splits = split_data(X, y)
+(X_train, y_train), (X_val, y_val), (X_test, y_test) = (
+    splits["train"], splits["val"], splits["test"])
 
 
 baseline = build_classifier().fit(X_train, y_train)
@@ -93,14 +54,7 @@ for name, value in baseline_perf.items():
     print("Test {:9s}: {:.4f}".format(name, value))
 
 
-age_bits = df["age"].to_numpy()                          # 0: <30, 1: >=30
-sex_bits = (df["sex"] == "Female").astype(int).to_numpy()  # 0: Male, 1: Female
-
-def joint_counts(age, sex):
-    """Counts of the 4 (age, sex) combinations, in the order of CELLS."""
-    return np.bincount(age * 2 + sex, minlength=4)
-
-
+age_bits, sex_bits = sensitive_bits(X)
 original_counts = joint_counts(age_bits, sex_bits)
 
 print("\n========== CROSS-TABULATION (original data) ==========")
@@ -108,31 +62,6 @@ print(pd.DataFrame(original_counts.reshape(2, 2),
                    index=["Age < 30", "Age >= 30"],
                    columns=["Male", "Female"]))
 
-def randomized_response(bits, epsilon_attr, rng):
-    """Each person reports their true bit with probability p and the
-    flipped bit with probability 1 - p, where p = e^eps / (1 + e^eps).
-    This satisfies epsilon_attr-local differential privacy.
-    `rng` is passed explicitly so that every parallel run has its own
-    reproducible random stream."""
-    p = math.exp(epsilon_attr) / (1 + math.exp(epsilon_attr))
-    keep = rng.random(len(bits)) < p
-    return np.where(keep, bits, 1 - bits), p
-
-
-def perturbation_matrix(p):
-    """M[true][reported] = probability of reporting 'reported' given 'true'."""
-    return np.array([[p, 1 - p],
-                     [1 - p, p]])
-
-
-def estimate_counts(private_counts, p_age, p_sex):
-    """Estimate the true counts from the noisy ones by inverting the
-    randomization:   private = M_joint^T . true   =>   true = solve(...)."""
-    M_joint = np.kron(perturbation_matrix(p_age), perturbation_matrix(p_sex))
-    return np.linalg.solve(M_joint.T, private_counts)
-
-def to_dense(matrix):
-    return matrix.toarray() if hasattr(matrix, "toarray") else np.asarray(matrix)
 
 G = {
     name: intersectional_groups(data)
@@ -145,19 +74,18 @@ Xtr_t = to_dense(original_preprocessor.transform(X_train))
 Xva_t = to_dense(original_preprocessor.transform(X_val))
 Xte_t = to_dense(original_preprocessor.transform(X_test))
 
-def build_fair_classifier():
+def build_fair_classifier(eps=0.01):
     """ExponentiatedGradient + Demographic Parity (same as Question 3).
     The liblinear solver is ~4x faster than the default lbfgs here, with
     equivalent accuracy / fairness."""
     return ExponentiatedGradient(
         estimator=LogisticRegression(max_iter=1000, solver="liblinear"),
         constraints=DemographicParity(),   # which fairness rule to enforce
-        eps=0.01,                          # allowed fairness violation
+        eps=eps,                          # allowed fairness violation
     )
 
-
-fair_classifier = build_fair_classifier()
-fair_classifier.fit(Xtr_t, y_train.to_numpy(), sensitive_features=G["train"])
+fair_classifier = FairClassifier(eps=0.01)
+fair_classifier.fit(X_train, y_train)
 
 
 def evaluate(data, y_true, y_pred, full=True):
@@ -199,7 +127,7 @@ def evaluate(data, y_true, y_pred, full=True):
 fair_test_metrics = evaluate(
     X_test,
     y_test,
-    fair_classifier.predict(Xte_t, random_state=SEED),
+    fair_classifier.predict(X_test, SEED),
 )
 
 print("\n========== FAIR CLASSIFIER (original data, test set) ==========")
@@ -240,7 +168,7 @@ def run_one(epsilon, rep, seed):
     X_priv_val_t = to_dense(private_preprocessor.transform(X_priv_val))
     X_priv_test_t = to_dense(private_preprocessor.transform(X_priv_test))
 
-    private_fair_classifier = build_fair_classifier()
+    private_fair_classifier = build_fair_classifier(epsilon)
     private_fair_classifier.fit(
         X_priv_train_t,
         y_train.to_numpy(),

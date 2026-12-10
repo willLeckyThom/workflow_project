@@ -199,8 +199,8 @@ class FairClassifier:
                             np.asarray(y), sensitive_features=group_labels(X))
         return self
 
-    def predict(self, X):
-        return self.mitigator_.predict(to_dense(self.preprocessor_.transform(X)))
+    def predict(self, X, seed=42):
+        return self.mitigator_.predict(to_dense(self.preprocessor_.transform(X)), random_state=seed)
 
 
 def fairness_report(y_true, y_pred, X):
